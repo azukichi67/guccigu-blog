@@ -1,6 +1,7 @@
 import { useState } from "hono/jsx";
 import { HamburgerMenu } from "@/layouts/$HamburgerMenu";
 import ThemeButton from "@/layouts/$ThemeButton";
+import SnsLinks from "@/layouts/SnsLinks";
 import { cn } from "@/utils/tailwind.util";
 
 export default function Header() {
@@ -72,6 +73,9 @@ export default function Header() {
               >
                 About
               </a>
+            </li>
+            <li>
+              <SnsLinks />
             </li>
           </ul>
         </nav>
