@@ -61,15 +61,6 @@ export default function Header() {
                 href="/"
                 onClick={() => setMenuOpen(false)}
               >
-                Top
-              </a>
-            </li>
-            <li>
-              <a
-                class="cursor-pointer text-center text-2xl tracking-wider font-alfa-slab-one hover:text-gray-500"
-                href="/posts"
-                onClick={() => setMenuOpen(false)}
-              >
                 Blog
               </a>
             </li>
