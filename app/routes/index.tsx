@@ -1,17 +1,22 @@
 import { createRoute } from "honox/factory";
 import ArticleCardList from "@/components/ArticleCardList";
+import PageNavigation from "@/components/PageNavigation";
 import Title from "@/components/Title";
+import { firstPageOf } from "@/libs/pagination";
 import { getPosts } from "@/libs/posts";
 
 export default createRoute((c) => {
-  const posts = getPosts();
+  const page = firstPageOf(getPosts());
 
-  const name = "guccigu blog";
   return c.render(
     <>
-      <Title>Latest Articles</Title>
-      <ArticleCardList articles={posts} />
+      <Title>Blog</Title>
+      <ArticleCardList articles={[...page.items]} />
+      <PageNavigation page={page} />
     </>,
-    { title: name, description: "技術や日々についてをぼちぼち書いてくブログ" }
+    {
+      title: "guccigu blog",
+      description: "技術や日々についてをぼちぼち書いてくブログ",
+    }
   );
 });
