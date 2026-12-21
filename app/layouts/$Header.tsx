@@ -1,6 +1,7 @@
 import { useState } from "hono/jsx";
 import { HamburgerMenu } from "@/layouts/$HamburgerMenu";
 import ThemeButton from "@/layouts/$ThemeButton";
+import SnsLinks from "@/layouts/SnsLinks";
 import { cn } from "@/utils/tailwind.util";
 
 export default function Header() {
@@ -61,15 +62,6 @@ export default function Header() {
                 href="/"
                 onClick={() => setMenuOpen(false)}
               >
-                Top
-              </a>
-            </li>
-            <li>
-              <a
-                class="cursor-pointer text-center text-2xl tracking-wider font-alfa-slab-one hover:text-gray-500"
-                href="/posts"
-                onClick={() => setMenuOpen(false)}
-              >
                 Blog
               </a>
             </li>
@@ -81,6 +73,9 @@ export default function Header() {
               >
                 About
               </a>
+            </li>
+            <li>
+              <SnsLinks />
             </li>
           </ul>
         </nav>

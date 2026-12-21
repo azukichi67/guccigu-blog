@@ -10,6 +10,7 @@ Honox + Hono ベースの個人ブログ。Cloudflare Pages にデプロイ。
 - `npm run deploy` - Cloudflare Pages へデプロイ
 - `npm run lint` - ESLint チェック
 - `npm run lint:fix` - ESLint 自動修正
+- `npm test` - 単体テスト（Vitest）
 - `npm run plop` - 記事の雛形を生成
 
 ## ブログ記事

@@ -50,19 +50,37 @@ type Props = PropsWithChildren; // hono/jsx
 - `rounded-3xl` の角丸スタイル
 - `cn()` ユーティリティでクラスを結合
 
+### PageNavigation
+
+**ファイル:** `app/components/PageNavigation.tsx`
+
+記事一覧の下に出すページナビ。
+
+```typescript
+type Props = {
+  page: Page<unknown>; // app/libs/pagination.ts
+};
+```
+
+- 表示: `← 前へ`・ページ番号（1〜総ページ数）・`次へ →`
+- 現在ページは `aria-current="page"` の `<span>` で強調し、リンクにしない
+- 前／次のページが無い方向は表示しない
+- 総ページ数が 1 なら何も描画しない（`null`）
+- 表示の判断と URL は `pagination.ts` の関数に任せる
+
 ## レイアウトコンポーネント (`app/layouts/`)
 
 ### Header
 
 **ファイル:** `app/layouts/$Header.tsx`
 
-サイトヘッダー。ナビゲーションとテーマ切替を含む。
+サイトヘッダー。ナビゲーション・SNS リンク・テーマ切替を含む。
 
 - **ロゴ**: プロフィール画像 (`/images/icon.jpg`) + サイト名 "guccigu blog"（`/` へのリンク）
-- **ナビリンク**: Top (`/`), Blog (`/posts`), About (`/about`)
+- **ナビリンク**: Blog (`/`), About (`/about`)、その後ろに SNS アイコン（`SnsLinks`）
 - **モバイル**: `useState` でハンバーガーメニューの開閉を管理。`backdrop-blur-md` 付きオーバーレイ表示
 - **デスクトップ**: インラインナビゲーション、`md:sticky` でスティッキーヘッダー
-- **子コンポーネント**: HamburgerMenu, ThemeButton
+- **子コンポーネント**: HamburgerMenu, ThemeButton, SnsLinks
 
 ### HamburgerMenu
 
@@ -90,6 +108,23 @@ type Props = {
 - `useEffect` で初回マウント時に localStorage / システム設定からテーマを検出
 - クリックで `document.documentElement` の `dark` クラスをトグルし、`localStorage.theme` に保存
 - SVG アイコン: ライトモードは太陽、ダークモードは月
+
+### SnsLinks
+
+**ファイル:** `app/layouts/SnsLinks.tsx`
+
+GitHub・X のアイコンリンク。Props なし。
+
+| 名前 | URL |
+|---|---|
+| GitHub | https://github.com/azukichi67 |
+| X | https://x.com/azk1c167 |
+
+- `target="_blank"` `rel="noopener noreferrer"` で別タブに開く
+- アイコンのみなので `aria-label` にサービス名を入れる
+- SVG は `fill="currentColor"` で文字色に追従（ダークモード対応）
+- アイコンの出典: Simple Icons（CC0-1.0）
+- island ではない（状態を持たない）。`$Header.tsx` から読み込まれる
 
 ### Footer
 
@@ -122,6 +157,28 @@ type Props = {
 2. `published: true` の記事のみフィルタ
 3. ファイルパスから `slugFrom()` でスラッグを抽出（正規表現: `/(?<=[0-9]\/).+(?=\.mdx)/`）
 4. `remeda` の `sortBy` で日付降順ソート
+
+### pagination.ts
+
+**ファイル:** `app/libs/pagination.ts`
+
+記事一覧を 10 件ずつのページに分け、前後ページの有無と URL を決めるモジュール。純粋関数のみで、記事の型に依存しない（`T` で受ける）。
+
+#### エクスポート
+
+| 名前 | 型 | 説明 |
+|------|-----|------|
+| `PAGE_SIZE` | `number` | 1 ページの件数（10） |
+| `Page<T>` | 型 | `{ number, totalPages, items }` |
+| `countPages(itemCount)` | `(number) => number` | 総ページ数。0 件でも 1 |
+| `firstPageOf(items)` | `(readonly T[]) => Page<T>` | 1 ページ目 |
+| `findPage(items, pageNumber)` | `(readonly T[], number) => Page<T> \| null` | N ページ目。範囲外・整数でなければ `null` |
+| `hasPreviousPage(page)` | `(Page) => boolean` | 前のページがあるか |
+| `hasNextPage(page)` | `(Page) => boolean` | 次のページがあるか |
+| `hasMultiplePages(page)` | `(Page) => boolean` | 総ページ数が 2 以上か |
+| `listPageNumbers(page)` | `(Page) => number[]` | 1〜総ページ数 |
+| `pagePathOf(pageNumber)` | `(number) => string` | 1 ページ目は `/`、それ以外は `/page/N` |
+| `listPageNumbersAfterFirst(itemCount)` | `(number) => number[]` | 2〜総ページ数（SSG で生成するページ） |
 
 ## ユーティリティ (`app/utils/`)
 

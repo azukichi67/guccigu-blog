@@ -18,6 +18,8 @@
 | ビルド | Vite | 5.4.12 | ビルドツール、開発サーバー |
 | デプロイ | Wrangler | 4.16.1 | Cloudflare Pages デプロイ |
 | Scaffold | Plop | 4.0.1 | 記事テンプレート生成 |
+| テスト | Vitest | 3.2.x | 単体テスト |
+| テスト | fast-check | 5.0.x | Property-Based Testing |
 
 ## エントリポイント
 
@@ -45,6 +47,7 @@ HonoX の `createClient()` でクライアントサイドハイドレーショ�
    → サーバー + SSG ビルド
    → @hono/vite-ssg が全ルートの静的 HTML を生成
    → 動的ルート (posts/[slug]) は ssgParams() で全スラッグを列挙
+   → 動的ルート (page/[page]) は ssgParams() で 2〜総ページ数を列挙
 
 3. vite build --mode script
    → app/set-theme.ts を dist/static/set-theme.js にビルド
@@ -56,8 +59,9 @@ HonoX の `createClient()` でクライアントサイドハイドレーショ�
 ## SSG (Static Site Generation)
 
 - `@hono/vite-ssg` プラグインがビルド時に全ルートの HTML を生成
-- 静的ルート (`/`, `/posts`, `/about`) はそのまま HTML 化
+- 静的ルート (`/`, `/about`) はそのまま HTML 化
 - 動的ルート (`/posts/[slug]`) は `ssgParams()` で全記事のスラッグを列挙し、各記事の HTML を事前生成
+- 動的ルート (`/page/[page]`) は `ssgParams()` で 2〜総ページ数を列挙し、記事一覧の各ページの HTML を事前生成（1 ページ目は `/`）
 - ランタイムでの API 呼び出しやサーバーサイドレンダリングは行わない
 
 ## MDX パイプライン
@@ -120,6 +124,13 @@ CSS 変数で light/dark のカラーを定義:
 - ビルド出力: `./dist`
 - 互換性フラグ: `nodejs_compat`
 - デプロイコマンド: `npm run deploy`（ビルド + `wrangler pages deploy`）
+- リダイレクト: `public/_redirects`（`dist/` 直下にコピーされ Cloudflare Pages が解釈する。内容は `docs/system-spec.md` の「リダイレクト」）
+
+## テスト
+
+- コマンド: `npm test`（`vitest run`）
+- 設定: `vitest.config.ts`（`vite.config.ts` のプラグインは読まず、`tsconfigPaths()` だけを使う）
+- 配置: `tests/` に `app/` と同じ構成で置く（`app/libs/pagination.ts` → `tests/libs/pagination.test.ts`）
 
 ## Vite 設定 (vite.config.ts)
 
