@@ -20,10 +20,10 @@ Honox + Hono ベースの個人ブログ。Cloudflare Pages にデプロイ。
 - 段落内の改行には末尾に半角スペース2つを付ける
 - frontmatter:
   ```yaml
-  title: 記事タイトル
-  description: 記事の説明
-  date: YYYY-MM-DD
-  tags: [tag1, tag2]
+  title: "記事タイトル"
+  description: "記事の説明"
+  date: "YYYY/MM/DD"
+  tags: "tag1,tag2"
   published: true
   ```
 
