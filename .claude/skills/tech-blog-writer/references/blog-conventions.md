@@ -11,13 +11,13 @@ published: true
 ```
 
 - `date`: スラッシュ区切り（例: `2026/02/16`）
-- `tags`: カンマ区切り、スペースなし（例: `"dev,honox,tailwind"`）
+- `tags`: カンマ区切り、スペースなし（例: `"dev,honox,tailwind"`）。既定は `"dev"`
 - `published`: `false` でビルドから除外（下書き管理用）
 
 ## ファイル配置
 
 - パス: `app/posts/YYYYMM/slug-name.mdx`
-- ディレクトリ: `YYYYMM`（例: `202602`）
+- ディレクトリ: 作成時点の年月 `YYYYMM`（例: `202602`）
 - ファイル名: kebab-case（例: `nextjs-app-router.mdx`）
 - 新規作成コマンド: `npm run plop`（タイトルとslugを対話入力）
 

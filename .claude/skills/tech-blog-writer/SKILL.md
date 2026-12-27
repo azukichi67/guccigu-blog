@@ -1,45 +1,68 @@
 ---
 name: tech-blog-writer
-description: Create and write technical blog posts in MDX format for a Honox-based blog. Use when the user asks to write a blog post, create a new article, draft a tech blog entry, or requests content about a specific technical topic for their blog. Triggers include phrases like "ブログ記事を書いて", "記事を作って", "○○について記事を書いて", "新しいポストを作って", or any request to produce blog content on a technical subject.
+description: ブログの新しい技術記事を書くときに使う。「ブログ記事を書いて」「○○について記事を書いて」「新しいポストを作って」のような依頼を受けたら、質問で記事の内容を詰め、構成に合意してから MDX で書く。
 ---
 
-# Tech Blog Writer
+# 技術記事を書く
 
-Create technical blog posts as MDX files with proper frontmatter, conventions, and writing style.
+ユーザーの体験を素材に、技術記事を MDX で書く。既存の文章の文体だけを直すときは `writing-style` Skill を使う。コミットとデプロイは扱わない。
 
-## Workflow
+## 手順
 
-### 1. Gather Requirements
+### 1. 題材を確かめる
 
-Confirm with the user:
-- **Topic**: What technical subject to cover
-- **Slug**: kebab-case filename (e.g., `nextjs-app-router`)
-- **Tags**: Comma-separated, no spaces (default: `"dev"`)
+依頼文から題材を取り出す。無ければユーザーに聞く。
 
-### 2. Create the MDX File
+- 依頼文・渡されたメモ・リンク・ソースコードを読み、記事に使える素材を拾う
+- `app/posts/` から題材の近い既存記事を探し、内容の重なりを確かめる
 
-Run `npm run plop` to scaffold the file, or create it directly at:
+完了条件: 題材を1文で言えて、手元の素材と近い既存記事を把握している。
 
-```
-app/posts/YYYYMM/slug-name.mdx
-```
+### 2. 質問で内容を詰める
 
-where `YYYYMM` is the current year-month (e.g., `202602`).
+[references/interview-guide.md](references/interview-guide.md) を読み、観点ごとに「埋まっている / 足りない」を判定する。足りない観点だけをユーザーに聞く。
 
-### 3. Write the Article
+- 1回に聞くのは最大4問。番号を付け、前の答えで内容が変わる質問は次の回に回す
+- 方針の質問（読者・範囲など）には推奨回答とその理由を添える
+- 体験の質問（動機・嵌ったところ・感想など）には推奨回答を付けず、思い出すきっかけになる具体的な聞き方をする
+- 調べれば分かる事実（仕様・バージョン・公式ドキュメントの記述）は自分で調べ、出典の URL を控える
+- 答えが抽象的なら、そのとき何が起きたかを1段だけ掘り下げる
+- 回答のたびに判定をやり直し、足りない観点が残っていれば次の回を聞く
 
-Read [references/blog-conventions.md](references/blog-conventions.md) for the full conventions reference before writing. Key rules:
+ユーザーが「無い」「書かない」と答えた観点は、埋まったものとして扱う。ユーザーが質問を打ち切ったら、足りない観点を「未確認」として手順3の構成案に載せる。
 
-- **Frontmatter**: `date` uses `/` separator (`2026/02/16`), `tags` comma-separated no spaces
-- **Section headings**: Use `## ■ セクションタイトル` format
-- **Code blocks**: Include `title`, `showLineNumbers`, and line highlighting (`{4}` or `{2-4}`) where appropriate
-- **Line breaks**: IMPORTANT - Add two trailing spaces at the end of lines for soft breaks within paragraphs. The Write tool strips trailing whitespace, so after writing the MDX file, use `sed -i -e 'Ns/$/  /' <file>` (where N is the line number) to add trailing spaces to all paragraph-internal lines, then verify with `grep -n '  $' <file>`
-- **No tables**: Do NOT use markdown table syntax (`| ... |`). Use bullet points instead
-- **Tone & Structure**: Write the body following the `writing-style` skill (the author's voice, article flow, and a final checklist). Invoke it before drafting.
+完了条件: 全ての観点が、埋まっているか「未確認」になっている。
 
-### 4. Review with User
+### 3. 構成案に合意する
 
-Present the draft and iterate based on feedback. Check:
-- Technical accuracy of code examples
-- Appropriate `description` for SEO
-- Tags reflect the content
+次の内容をチャットに示し、ユーザーの合意を待つ。
+
+- 主題（この記事で一番伝えたいことを1文で）
+- タイトル・slug・description・tags の案
+- 見出しの一覧と、見出しごとに使う素材（ユーザーの発言・コード・参考 URL）
+- 書かないこと
+- 未確認のこと（あれば）
+
+素材が無い見出しは、手順2に戻って聞く。ユーザーが質問を打ち切った後なら、削るか `TODO` コメントを置いて進めるかを選んでもらう。指摘を受けたら直した構成案を示し直す。
+
+完了条件: ユーザーが構成案に合意した。
+
+### 4. 記事を書く
+
+1. [references/blog-conventions.md](references/blog-conventions.md) を読む
+2. `writing-style` Skill を呼び出す
+3. 合意した構成案と素材に沿って MDX ファイルを直接作って書く。構成案で「未確認」とした箇所には `TODO` コメントを置く。それ以外で構成案に無い体験や感想が要ると分かったら、ユーザーに聞く
+
+完了条件: 合意した見出しが全て書かれ、`blog-conventions.md` の規約と `writing-style` のチェックリストを満たしている。
+
+### 5. ユーザーに確認してもらう
+
+コード例と技術的な記述を、手順2で控えた出典や実際のコードと照らし合わせる。description と tags が書き上がった本文に合っているかも見直す。そのうえで次を伝える。
+
+- 作ったファイルのパス
+- 正しさを確かめられなかった記述
+- 残っている `TODO` コメント
+
+指摘を受けたら直す。主題や見出しが変わる指摘なら手順3に戻る。
+
+完了条件: ユーザーが記事の内容に合意した。
